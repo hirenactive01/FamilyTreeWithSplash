@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive Org Chart</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-org-chart@3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-flextree@2.1.2/build/d3-flextree.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    .chart-container { width: 100%; height: 80vh; border: 1px solid #ccc; margin-bottom: 20px; }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 1.2em;
+    }
+    .close-modal {
+      margin-top: 15px;
+      padding: 8px 16px;
+      background: #005f99;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .node-person, .node-clickable { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Organization Chart</h1>
+  <div class="chart-container"></div>
+
+  <div id="employee-modal" class="modal">
+    <div class="modal-content">
+      <h2 id="modal-name"></h2>
+      <p id="modal-location"></p>
+      <button class="close-modal" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Your data
+    const data = [      { id: 1, name: "Babulal", parentId: null, location: "" },
+      { id: 2, name: "Kishore", parentId: 1, location: "Mumbai" },
+      { id: 3, name: "Jaswant", parentId: 1, location: "Mumbai" },
+      { id: 4, name: "Nitesh", parentId: 2, location: "Mumbai" },
+      { id: 5, name: "Hiren", parentId: 2, location: "USA" },
+      { id: 6, name: "Pratik", parentId: 3, location: "Mumbai" },
+      { id: 7, name: "Mithil", parentId: 4, location: "Mumbai" },
+      { id: 8, name: "Eva", parentId: 5, location: "USA" },
+      { id: 9, name: "Romeo", parentId: 5, location: "USA" },
+      { id: 10, name: "Vivaan", parentId: 6, location: "Mumbai" }
+    ];
+
+    let chart;
+    d3.csv('data:text/csv;charset=utf-8,' + data.map(d => `${d.id},${d.name},${d.parentId},${d.location}`).join('\n'))
+      .then(rawData => {
+        chart = new d3.OrgChart()
+          .container('.chart-container')
+          .data(rawData)
+          .nodeWidth(200)
+          .nodeHeight(80)
+          .nodeContent(function (d) {
+            return `<div class="node-person">${d.data.id}. ${d.data.name}</div>`;
+          })
+          .nodeId(function (d) { return d.id; })
+          .parentNodeId(function (d) { return d.parentId; })
+          .onNodeClick(function (d) {
+            showEmployeeModal(d.data.id, d.data.name, d.data.location);
+          })
+          .render();
+      })
+      .catch(err => console.error('Error loading data', err));
+
+    // Modal logic
+    function showEmployeeModal(id, name, location) {
+      const modal = document.getElementById('employee-modal');
+      document.getElementById('modal-name').textContent = name;
+      document.getElementById('modal-location').textContent = `Location: ${location || "Not specified"}`;
+      modal.style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('employee-modal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
